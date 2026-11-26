@@ -1,3 +1,29 @@
+# Unguided interest editor (fork)
+
+This fork is a local authoring tool for [Unguided](../unguided-processing) interest files. It is the geojson.io map and drawing engine with the rest of the UI replaced by:
+
+- a **left list** of every `*.json` file in the interests folder (click one, or double-click its outline on the map, to edit it)
+- a **right form** for `name`, `category`, `is_premium`, `priority`, `transcript` and optional `image_url`, validated against the same rules as `unguided_processing/data_models`
+- a **map** to draw the polygon (key `4`). The pin is auto-placed at the polygon's centre and can be dragged or re-centred.
+
+Save (button or Ctrl/Cmd+S) writes `<source_id>.json` straight into the folder in the exact format the ingest pipeline expects. Other interests are shown faintly on the map for context.
+
+```bash
+cp .env.example .env   # set VITE_PUBLIC_MAPBOX_TOKEN and INTERESTS_DIR
+npm install
+npm run dev            # http://localhost:5173
+```
+
+| Env var | Meaning |
+| --- | --- |
+| `VITE_PUBLIC_MAPBOX_TOKEN` | Public Mapbox token (free tier is plenty) |
+| `INTERESTS_DIR` | Folder to read/write interests (default `../unguided-processing/sample_files`) |
+| `CATEGORIES_FILE` | Optional path to `categories.yaml` (default: found next to `INTERESTS_DIR`) |
+
+The file backend is a dev-server plugin (`server/interests_plugin.ts`), so it only exists under `npm run dev`. The UI lives in `app/unguided/`. The `source_id` (file name) is locked once a file exists, since renaming would create a new interest in the database.
+
+---
+
 # geojson.io
 
 A fast, simple editor for map data. geojson.io is a browser-based tool for creating and editing spatial data for your mapping projects.

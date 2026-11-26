@@ -260,6 +260,73 @@ export function makeCircle({
   }
 }
 
+/**
+ * A half circle (semicircle). `center` is the middle of the flat edge,
+ * `mouse` sets the radius and the direction the half-disc faces.
+ * Unlike full circles it carries no `@circle` property, so it is
+ * edited as a plain polygon.
+ */
+export function makeHalfCircle({
+  center,
+  mouse,
+  type
+}: {
+  center: Pos2;
+  mouse: Pos2;
+  type: CIRCLE_TYPE;
+}): Polygon {
+  const steps = 50;
+  const sweep = (facing: number) =>
+    Array.from(
+      { length: steps + 1 },
+      (_, i) => facing - Math.PI / 2 + (i / steps) * Math.PI
+    );
+  let vertices: Pos2[];
+  switch (type) {
+    case CIRCLE_TYPE.MERCATOR: {
+      const c = toMercator(center);
+      const m = toMercator(mouse);
+      const facing = Math.atan2(m[1] - c[1], m[0] - c[0]);
+      vertices = getVerticesMercator(
+        center,
+        distanceInMercatorMeters(center, mouse),
+        sweep(facing)
+      );
+      break;
+    }
+    case CIRCLE_TYPE.DEGREES: {
+      const facing = Math.atan2(mouse[1] - center[1], mouse[0] - center[0]);
+      vertices = getVerticesDegrees(
+        center,
+        distanceInDegrees(center, mouse),
+        sweep(facing)
+      );
+      break;
+    }
+    case CIRCLE_TYPE.GEODESIC: {
+      // Compass bearing (clockwise from north) of the mouse.
+      const phi1 = degreesToRadians(center[1]);
+      const phi2 = degreesToRadians(mouse[1]);
+      const dLon = degreesToRadians(mouse[0] - center[0]);
+      const facing = Math.atan2(
+        Math.sin(dLon) * Math.cos(phi2),
+        Math.cos(phi1) * Math.sin(phi2) -
+          Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon)
+      );
+      vertices = getVerticesGeodesic(
+        center,
+        distanceInRadians(center, mouse),
+        sweep(facing)
+      );
+      break;
+    }
+  }
+  return {
+    type: 'Polygon',
+    coordinates: [[...vertices, vertices[0]]]
+  };
+}
+
 export function getCircleRadius(feature: Feature) {
   if (feature.geometry?.type !== 'Polygon') return null;
   const prop = CircleProp.safeParse(feature.properties);

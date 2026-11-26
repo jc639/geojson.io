@@ -58,10 +58,9 @@ export const dataAtom = atomWithStorage<Data>(
 const layerId = NIL;
 
 // tracks the active style
-export const activeStyleIdAtom = atomWithStorage<string>(
-  'activeStyleId',
-  'LIGHT'
-);
+// Not persisted: always start on the Standard basemap so satellite tiles
+// are only loaded when asked for.
+export const activeStyleIdAtom = atom<string>('STANDARD');
 
 // tracks style options (currently only labelVisibility, not style-specific)
 export const styleOptionsAtom = atomWithStorage<StyleOptions>('styleOptions', {

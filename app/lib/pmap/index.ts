@@ -162,8 +162,9 @@ export default class PMap {
           pitch: initialCamera.pitch
         }
       : {
-          center: [0, 20] as mapboxgl.LngLatLike,
-          zoom: 2
+          // Cambridge, UK
+          center: [0.1218, 52.2053] as mapboxgl.LngLatLike,
+          zoom: 12
         };
 
     const map = new mapboxgl.Map({

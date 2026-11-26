@@ -23,6 +23,43 @@ const STYLES: Record<string, StyleConfigTemplate> = {
     url: 'mapbox://styles/mapbox/dark-v11',
     ...defaults
   },
+  ESRI_SATELLITE: {
+    name: 'Satellite',
+    json: {
+      version: 8,
+      // sprite and glyphs are unused by the imagery, but glyphs are needed
+      // for labels drawn on top (e.g. other interests).
+      sprite: 'mapbox://sprites/mapbox/streets-v8',
+      glyphs: 'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
+      sources: {
+        'esri-imagery': {
+          type: 'raster',
+          tiles: [
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+          ],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution:
+            'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+        }
+      },
+      layers: [
+        {
+          id: 'esri-imagery',
+          type: 'raster',
+          source: 'esri-imagery',
+          minzoom: 0,
+          maxzoom: 22
+        }
+      ]
+    },
+    ...defaults
+  },
+  SATELLITE_STREETS: {
+    name: 'Satellite (Mapbox)',
+    url: 'mapbox://styles/mapbox/satellite-streets-v12',
+    ...defaults
+  },
   STANDARD_SATELLITE: {
     name: 'Standard Satellite',
     json: {

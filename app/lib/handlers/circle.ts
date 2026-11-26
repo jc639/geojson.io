@@ -2,6 +2,7 @@ import { MapContext } from 'app/context/map_context';
 import {
   type ICircleProp,
   makeCircle,
+  makeHalfCircle,
   getRadiusDisplayText
 } from 'app/lib/circle';
 import { isRectangleNonzero } from 'app/lib/geometry';
@@ -37,6 +38,7 @@ export function useCircleHandlers({
   rep
 }: HandlerContext): Handlers {
   const multi = mode.modeOptions?.multi;
+  const half = !!mode.modeOptions?.half;
   const setSelection = useSetAtom(selectionAtom);
   const setMode = useSetAtom(modeAtom);
   const pmap = useContext(MapContext);
@@ -57,7 +59,7 @@ export function useCircleHandlers({
       if (wrappedFeature) {
         const feature = wrappedFeature.feature as IFeature<Polygon>;
 
-        const geometry = makeCircle({
+        const geometry = (half ? makeHalfCircle : makeCircle)({
           center: center,
           mouse,
           type: mode.modeOptions?.circleType || CIRCLE_TYPE.MERCATOR
@@ -108,13 +110,13 @@ export function useCircleHandlers({
         featureMap,
         selection,
         mode,
-        properties
+        properties: half ? {} : properties
       });
 
       const id = putFeature.id;
 
       transact({
-        note: 'Drew a circle',
+        note: half ? 'Drew a half circle' : 'Drew a circle',
         putFeatures: [putFeature]
       })
         .then(() => {

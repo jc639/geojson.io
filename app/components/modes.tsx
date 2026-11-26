@@ -158,7 +158,10 @@ export default memo(function Modes({
           <MenuAction
             role="radio"
             key={i}
-            selected={currentMode === mode}
+            selected={
+              currentMode === mode &&
+              !(mode === Mode.DRAW_CIRCLE && modeOptions?.half)
+            }
             hotkey={hotkey}
             label={MODE_INFO[mode].label}
             onClick={(e) => {

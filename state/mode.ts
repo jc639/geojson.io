@@ -45,6 +45,11 @@ interface ModeOptions {
   circleType?: CIRCLE_TYPE;
 
   /**
+   * Draw a half circle instead of a full circle (circle mode only).
+   */
+  half?: boolean;
+
+  /**
    * Replace geometry of the feature with the given ID
    */
   replaceGeometryForId?: IWrappedFeature['id'] | null;
